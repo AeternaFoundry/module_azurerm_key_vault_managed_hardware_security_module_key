@@ -39,10 +39,18 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.key_vault_managed_hardware_security_module_keys : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.managed_hsm_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.key_vault_managed_hardware_security_module_keys : (
         contains(["EC-HSM", "oct-HSM", "RSA-HSM"], v.key_type)
       )
     ])
-    error_message = "must be one of: EC-HSM, oct-HSM, RSA-HSM"
+    error_message = "must be one of: \"EC-HSM\", \"oct-HSM\", \"RSA-HSM\""
   }
   validation {
     condition = alltrue([
@@ -50,7 +58,7 @@ EOT
         alltrue([for x in v.key_opts : contains(["decrypt", "encrypt", "sign", "unwrapKey", "verify", "wrapKey", "import"], x)])
       )
     ])
-    error_message = "must be one of: decrypt, encrypt, sign, unwrapKey, verify, wrapKey, import"
+    error_message = "must be one of: \"decrypt\", \"encrypt\", \"sign\", \"unwrapKey\", \"verify\", \"wrapKey\", \"import\""
   }
   validation {
     condition = alltrue([
@@ -60,6 +68,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 7 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 5 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
